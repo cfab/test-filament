@@ -43,9 +43,9 @@ class PostsTable
                     ),
                 ImageColumn::make('image')
                     ->label('Image')
+                    ->disk('public')
                     ->circular()
-                    ->size(50)
-                    ->defaultImageUrl('/images/placeholder-post.jpg'),
+                    ->size(50),
                 IconColumn::make('is_published')
                     ->label('Publié')
                     ->boolean()

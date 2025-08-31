@@ -43,17 +43,10 @@ class PostForm
                 FileUpload::make('image')
                     ->label('Image de couverture')
                     ->image()
+                    ->disk('public')
                     ->directory('posts')
-                    ->maxSize(5000)
-                    ->imageEditor()
-                    ->imageEditorAspectRatios([
-                        '16:9',
-                        '4:3',
-                        '1:1',
-                    ])
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                    ->helperText('Formats acceptés: JPEG, PNG, WebP. Taille max: 5MB')
-                    ->columnSpanFull(),
+                    ->moveFiles()
+                    ->maxSize(5000),
 
                 Toggle::make('is_published')
                     ->label('Publié')

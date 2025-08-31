@@ -22,7 +22,7 @@
                 @foreach($posts as $post)
                     <article class="bg-white rounded-lg shadow-md overflow-hidden">
                         @if($post->image)
-                            <img src="{{ Storage::url($post->image) }}" alt="{{ $post->title }}" class="w-full h-48 object-cover">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($post->image) }}" alt="{{ $post->title }}" class="w-full h-48 object-cover">
                         @endif
 
                         <div class="p-6">
