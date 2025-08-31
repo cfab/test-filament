@@ -10,6 +10,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class PostsTable
@@ -22,21 +23,29 @@ class PostsTable
                     ->label('Titre')
                     ->searchable()
                     ->sortable()
-                    ->limit(50),
+                    ->limit(50)
+                    ->description(fn ($record): string =>
+                        "/{$record->slug}"
+                    ),
                 TextColumn::make('content')
                     ->label('Contenu')
-                    ->limit(100)
+                    ->limit(80)
+                    ->html()
                     ->tooltip(function (TextColumn $column): ?string {
-                        $state = $column->getState();
-                        if (strlen($state) <= 100) {
+                        $state = strip_tags($column->getState());
+                        if (strlen($state) <= 80) {
                             return null;
                         }
                         return $state;
-                    }),
+                    })
+                    ->description(fn ($record): string =>
+                        $record->is_published ? '✅ Publié' : '📝 Brouillon'
+                    ),
                 ImageColumn::make('image')
                     ->label('Image')
-                    ->square()
-                    ->size(60),
+                    ->circular()
+                    ->size(50)
+                    ->defaultImageUrl('/images/placeholder-post.jpg'),
                 IconColumn::make('is_published')
                     ->label('Publié')
                     ->boolean()
@@ -58,12 +67,28 @@ class PostsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('is_published')
+                TernaryFilter::make('is_published')
                     ->label('Statut de publication')
+                    ->trueLabel('Publié uniquement')
+                    ->falseLabel('Brouillons uniquement')
+                    ->placeholder('Tous les posts'),
+                SelectFilter::make('created_at')
+                    ->label('Période de création')
                     ->options([
-                        '1' => 'Publié',
-                        '0' => 'Brouillon',
-                    ]),
+                        'today' => 'Aujourd\'hui',
+                        'week' => 'Cette semaine',
+                        'month' => 'Ce mois',
+                        'year' => 'Cette année',
+                    ])
+                    ->query(function ($query, $data) {
+                        return match ($data['value'] ?? null) {
+                            'today' => $query->whereDate('created_at', today()),
+                            'week' => $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]),
+                            'month' => $query->whereMonth('created_at', now()->month),
+                            'year' => $query->whereYear('created_at', now()->year),
+                            default => $query,
+                        };
+                    }),
             ])
             ->recordActions([
                 ViewAction::make(),
